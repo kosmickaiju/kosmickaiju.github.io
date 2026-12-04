@@ -192,7 +192,7 @@
     <!-- HERO -->
     <section class="hero container">
       <div class="hero__prompt"><span class="user">~ </span>$ <span id="typed" data-text="whoami">whoami</span></div>
-      <h1 class="hero__name">Luca Laureno<span class="cursor" aria-hidden="true"></span></h1>
+      <h1 class="hero__name" aria-label="Luca Laureno"><span id="typed-name" data-text="Luca Laureno" aria-hidden="true">Luca Laureno</span><span class="cursor" aria-hidden="true"></span></h1>
       <p class="hero__tagline"><em>cs + psych @ duke</em> &middot; offensive security &middot; security research &middot; security engineering &middot; applied ml</p>
     </section>
 
@@ -356,16 +356,26 @@
     // footer year
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    // type out the hero prompt once (skipped for reduced-motion users)
+    // type out the hero prompt, then the name (skipped for reduced-motion users)
     (function () {
-      var el = document.getElementById('typed');
-      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var text = el.dataset.text, i = 0;
-      el.textContent = '';
-      (function tick() {
-        el.textContent = text.slice(0, ++i);
-        if (i < text.length) setTimeout(tick, 90 + Math.random() * 80);
-      })();
+      var prompt = document.getElementById('typed');
+      var name = document.getElementById('typed-name');
+      if (!prompt || !name || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      prompt.textContent = '';
+      name.textContent = '';
+      function type(el, done) {
+        var text = el.dataset.text, i = 0;
+        (function tick() {
+          el.textContent = text.slice(0, ++i);
+          if (i < text.length) setTimeout(tick, 90 + Math.random() * 80);
+          else if (done) done();
+        })();
+      }
+      setTimeout(function () {
+        type(prompt, function () {
+          setTimeout(function () { type(name); }, 450);
+        });
+      }, 300);
     })();
 
     // highlight the nav link for the section in view
